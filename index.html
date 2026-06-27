@@ -1,0 +1,542 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>แบ่งค่าแบด</title>
+<style>
+  *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+  :root {
+    --bg: #f5f5f0;
+    --surface: #ffffff;
+    --surface-2: #f9f9f7;
+    --border: #e0ded8;
+    --border-strong: #c8c6be;
+    --text: #1a1a18;
+    --text-sec: #6b6a66;
+    --text-muted: #9e9d99;
+    --accent: #2563eb;
+    --accent-bg: #eff6ff;
+    --accent-text: #1d4ed8;
+    --success: #16a34a;
+    --success-bg: #f0fdf4;
+    --success-text: #15803d;
+    --radius: 10px;
+  }
+
+  @media (prefers-color-scheme: dark) {
+    :root {
+      --bg: #141413;
+      --surface: #1f1f1d;
+      --surface-2: #272725;
+      --border: #2e2e2b;
+      --border-strong: #3d3d3a;
+      --text: #f0ede8;
+      --text-sec: #a8a6a0;
+      --text-muted: #6b6a66;
+      --accent: #3b82f6;
+      --accent-bg: #1e3a5f;
+      --accent-text: #93c5fd;
+      --success: #4ade80;
+      --success-bg: #14532d;
+      --success-text: #86efac;
+    }
+  }
+
+  body {
+    font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+    background: var(--bg);
+    color: var(--text);
+    min-height: 100vh;
+    padding: 1.5rem 1rem 4rem;
+  }
+
+  .container {
+    max-width: 560px;
+    margin: 0 auto;
+  }
+
+  header {
+    text-align: center;
+    margin-bottom: 2rem;
+  }
+
+  header h1 {
+    font-size: 1.6rem;
+    font-weight: 600;
+    letter-spacing: -0.02em;
+  }
+
+  header p {
+    font-size: 0.875rem;
+    color: var(--text-muted);
+    margin-top: 4px;
+  }
+
+  .card {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 14px;
+    padding: 1.25rem 1.25rem;
+    margin-bottom: 1rem;
+  }
+
+  .card-title {
+    font-size: 0.75rem;
+    font-weight: 500;
+    color: var(--text-muted);
+    text-transform: uppercase;
+    letter-spacing: 0.06em;
+    margin-bottom: 1rem;
+  }
+
+  .field-row {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    margin-bottom: 10px;
+  }
+
+  .field-row:last-child { margin-bottom: 0; }
+
+  .field-row label {
+    font-size: 0.9rem;
+    color: var(--text-sec);
+    flex: 1;
+  }
+
+  .field-row input[type=number] {
+    width: 100px;
+    padding: 7px 10px;
+    border-radius: var(--radius);
+    border: 1px solid var(--border-strong);
+    background: var(--surface-2);
+    color: var(--text);
+    font-size: 0.9rem;
+    text-align: right;
+    -moz-appearance: textfield;
+  }
+
+  .field-row input[type=number]::-webkit-outer-spin-button,
+  .field-row input[type=number]::-webkit-inner-spin-button { -webkit-appearance: none; }
+
+  .field-row input[type=number]:focus {
+    outline: none;
+    border-color: var(--accent);
+    box-shadow: 0 0 0 3px color-mix(in srgb, var(--accent) 15%, transparent);
+  }
+
+  .field-row .unit {
+    font-size: 0.85rem;
+    color: var(--text-muted);
+    width: 50px;
+  }
+
+  .total-badge {
+    background: var(--accent-bg);
+    color: var(--accent-text);
+    border-radius: var(--radius);
+    padding: 10px 14px;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-top: 12px;
+  }
+
+  .total-badge span:first-child { font-size: 0.875rem; }
+  .total-badge span:last-child { font-size: 1.1rem; font-weight: 600; }
+
+  .player-list { display: flex; flex-direction: column; gap: 8px; }
+
+  .player-row {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    background: var(--surface-2);
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    padding: 8px 10px;
+    transition: border-color 0.15s;
+  }
+
+  .player-row:focus-within { border-color: var(--accent); }
+
+  .avatar {
+    width: 28px;
+    height: 28px;
+    border-radius: 50%;
+    background: var(--accent-bg);
+    color: var(--accent-text);
+    font-size: 11px;
+    font-weight: 600;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    flex-shrink: 0;
+  }
+
+  .name-input {
+    flex: 1;
+    border: none;
+    background: transparent;
+    color: var(--text);
+    font-size: 0.9rem;
+    outline: none;
+    min-width: 0;
+  }
+
+  .name-input::placeholder { color: var(--text-muted); }
+
+  .divider {
+    width: 1px;
+    height: 20px;
+    background: var(--border);
+    flex-shrink: 0;
+  }
+
+  .hour-wrap {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    flex-shrink: 0;
+  }
+
+  .hour-input {
+    width: 58px;
+    padding: 4px 8px;
+    border-radius: 6px;
+    border: 1px solid var(--border-strong);
+    background: var(--surface);
+    color: var(--text);
+    font-size: 0.875rem;
+    text-align: center;
+    -moz-appearance: textfield;
+  }
+
+  .hour-input::-webkit-outer-spin-button,
+  .hour-input::-webkit-inner-spin-button { -webkit-appearance: none; }
+
+  .hour-input:focus {
+    outline: none;
+    border-color: var(--accent);
+  }
+
+  .hour-label { font-size: 0.8rem; color: var(--text-muted); }
+
+  .remove-btn {
+    background: none;
+    border: none;
+    cursor: pointer;
+    color: var(--text-muted);
+    font-size: 18px;
+    line-height: 1;
+    padding: 2px 4px;
+    border-radius: 6px;
+    transition: color 0.15s, background 0.15s;
+    flex-shrink: 0;
+  }
+
+  .remove-btn:hover { color: #ef4444; background: #fee2e2; }
+
+  .add-btn {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    font-size: 0.875rem;
+    color: var(--accent);
+    cursor: pointer;
+    border: none;
+    background: none;
+    padding: 6px 2px;
+    font-family: inherit;
+    margin-top: 8px;
+    font-weight: 500;
+  }
+
+  .add-btn:hover { opacity: 0.75; }
+
+  .calc-btn {
+    width: 100%;
+    padding: 13px;
+    border-radius: var(--radius);
+    border: none;
+    background: var(--accent);
+    color: #fff;
+    font-size: 1rem;
+    font-weight: 500;
+    cursor: pointer;
+    font-family: inherit;
+    transition: opacity 0.15s, transform 0.1s;
+    margin-bottom: 1rem;
+  }
+
+  .calc-btn:hover { opacity: 0.88; }
+  .calc-btn:active { transform: scale(0.98); }
+
+  .metrics {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 8px;
+    margin-bottom: 1rem;
+  }
+
+  .metric {
+    background: var(--surface-2);
+    border-radius: var(--radius);
+    padding: 10px 12px;
+  }
+
+  .metric-label { font-size: 0.72rem; color: var(--text-muted); margin-bottom: 4px; }
+  .metric-value { font-size: 1.2rem; font-weight: 600; color: var(--text); }
+  .metric-unit { font-size: 0.75rem; color: var(--text-sec); }
+
+  .result-list { display: flex; flex-direction: column; gap: 6px; }
+
+  .result-item {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 10px 12px;
+    background: var(--surface-2);
+    border-radius: var(--radius);
+    border: 1px solid var(--border);
+  }
+
+  .result-left { display: flex; align-items: center; gap: 10px; }
+
+  .result-name { font-size: 0.9rem; font-weight: 500; }
+  .result-sub { font-size: 0.78rem; color: var(--text-muted); }
+
+  .result-amount {
+    font-size: 1rem;
+    font-weight: 600;
+    color: var(--accent);
+  }
+
+  .grand-total {
+    display: flex;
+    justify-content: space-between;
+    padding: 12px 12px;
+    border-top: 1px solid var(--border);
+    margin-top: 8px;
+  }
+
+  .grand-total span:first-child { font-size: 0.875rem; color: var(--text-sec); font-weight: 500; }
+  .grand-total span:last-child { font-size: 1rem; font-weight: 600; }
+
+  .result-section { display: none; }
+
+  @media (max-width: 400px) {
+    .metrics { grid-template-columns: repeat(2, 1fr); }
+    .metric:last-child { grid-column: span 2; }
+  }
+</style>
+</head>
+<body>
+<div class="container">
+  <header>
+    <h1>🏸 แบ่งค่าแบด</h1>
+    <p>คำนวณค่าคอร์ท + ค่าลูกตามชั่วโมงที่เล่นจริง</p>
+  </header>
+
+  <div class="card">
+    <div class="card-title">ตั้งค่าคอร์ท</div>
+    <div class="field-row">
+      <label>ค่าคอร์ท</label>
+      <input type="number" id="rate" value="120" min="1" oninput="updateTotal()">
+      <span class="unit">บาท/ชม.</span>
+    </div>
+    <div class="field-row">
+      <label>จำนวนคอร์ท</label>
+      <input type="number" id="courts" value="2" min="1" oninput="updateTotal()">
+      <span class="unit">คอร์ท</span>
+    </div>
+    <div class="field-row">
+      <label>จำนวนชั่วโมงรวม</label>
+      <input type="number" id="totalHours" value="3" min="0.5" step="0.5" oninput="updateTotal(); syncHours()">
+      <span class="unit">ชม.</span>
+    </div>
+    <div class="total-badge">
+      <span>ค่าคอร์ทรวมทั้งหมด</span>
+      <span id="totalCostBadge">720 บาท</span>
+    </div>
+  </div>
+
+  <div class="card">
+    <div class="card-title">ค่าลูกแบด</div>
+    <div class="field-row">
+      <label>ราคาลูกต่อลูก</label>
+      <input type="number" id="shuttlePrice" value="20" min="0" oninput="updateShuttleCost()">
+      <span class="unit">บาท/ลูก</span>
+    </div>
+    <div class="field-row">
+      <label>ใช้ไปกี่ลูก</label>
+      <input type="number" id="shuttleQty" value="10" min="0" oninput="updateShuttleCost()">
+      <span class="unit">ลูก</span>
+    </div>
+    <div class="total-badge" style="background: var(--success-bg); color: var(--success-text);">
+      <span>ค่าลูกรวม (หารเท่ากันทุกคน)</span>
+      <span id="shuttleCostBadge">200 บาท</span>
+    </div>
+  </div>
+
+  <div class="card">
+    <div class="card-title">รายชื่อผู้เล่น</div>
+    <div class="player-list" id="playerList"></div>
+    <button class="add-btn" onclick="addPlayer()">+ เพิ่มคน</button>
+  </div>
+
+  <button class="calc-btn" onclick="calculate()">คำนวณแบ่งค่าใช้จ่าย</button>
+
+  <div class="result-section" id="resultSection">
+    <div class="metrics">
+      <div class="metric">
+        <div class="metric-label">รวมทั้งหมด</div>
+        <div class="metric-value" id="mTotal">—</div>
+        <div class="metric-unit">บาท</div>
+      </div>
+      <div class="metric">
+        <div class="metric-label">จำนวนคน</div>
+        <div class="metric-value" id="mPeople">—</div>
+        <div class="metric-unit">คน</div>
+      </div>
+      <div class="metric">
+        <div class="metric-label">ราคา/ชม.-คน</div>
+        <div class="metric-value" id="mRate">—</div>
+        <div class="metric-unit">บาท</div>
+      </div>
+    </div>
+
+    <div class="card" style="padding-bottom: 0.5rem;">
+      <div class="card-title">ค่าใช้จ่ายแต่ละคน</div>
+      <div class="result-list" id="resultList"></div>
+      <div class="grand-total">
+        <span>รวม</span>
+        <span id="grandTotal">—</span>
+      </div>
+    </div>
+  </div>
+</div>
+
+<script>
+  let players = [
+    { name: 'คน 1', hours: 3 },
+    { name: 'คน 2', hours: 3 },
+    { name: 'คน 3', hours: 2 },
+    { name: 'คน 4', hours: 3 },
+    { name: 'คน 5', hours: 3 },
+  ];
+
+  function getCourtTotal() {
+    const rate = parseFloat(document.getElementById('rate').value) || 0;
+    const courts = parseFloat(document.getElementById('courts').value) || 0;
+    const hours = parseFloat(document.getElementById('totalHours').value) || 0;
+    return rate * courts * hours;
+  }
+
+  function getShuttleTotal() {
+    const price = parseFloat(document.getElementById('shuttlePrice').value) || 0;
+    const qty = parseFloat(document.getElementById('shuttleQty').value) || 0;
+    return price * qty;
+  }
+
+  function updateTotal() {
+    document.getElementById('totalCostBadge').textContent = getCourtTotal().toLocaleString() + ' บาท';
+  }
+
+  function updateShuttleCost() {
+    document.getElementById('shuttleCostBadge').textContent = getShuttleTotal().toLocaleString() + ' บาท';
+  }
+
+  function syncHours() {
+    const maxH = parseFloat(document.getElementById('totalHours').value) || 1;
+    players.forEach(p => { if (p.hours > maxH) p.hours = maxH; });
+    renderPlayers();
+  }
+
+  function renderPlayers() {
+    const maxH = parseFloat(document.getElementById('totalHours').value) || 99;
+    const list = document.getElementById('playerList');
+    list.innerHTML = '';
+    players.forEach((p, i) => {
+      const row = document.createElement('div');
+      row.className = 'player-row';
+      row.innerHTML = `
+        <div class="avatar">${i + 1}</div>
+        <input class="name-input" type="text" value="${p.name}" placeholder="ชื่อคน ${i+1}" oninput="players[${i}].name=this.value">
+        <div class="divider"></div>
+        <div class="hour-wrap">
+          <input class="hour-input" type="number" value="${p.hours}" min="0.5" max="${maxH}" step="0.5" oninput="players[${i}].hours=Math.min(parseFloat(this.value)||0.5,${maxH})">
+          <span class="hour-label">ชม.</span>
+        </div>
+        ${players.length > 1 ? `<button class="remove-btn" onclick="removePlayer(${i})" title="ลบ">×</button>` : ''}
+      `;
+      list.appendChild(row);
+    });
+  }
+
+  function addPlayer() {
+    const maxH = parseFloat(document.getElementById('totalHours').value) || 1;
+    players.push({ name: `คน ${players.length + 1}`, hours: maxH });
+    renderPlayers();
+  }
+
+  function removePlayer(i) {
+    players.splice(i, 1);
+    renderPlayers();
+  }
+
+  function calculate() {
+    const courtTotal = getCourtTotal();
+    const shuttleTotal = getShuttleTotal();
+    const totalPH = players.reduce((s, p) => s + (parseFloat(p.hours) || 0), 0);
+    if (totalPH === 0 || courtTotal === 0) return;
+
+    const ratePerPH = courtTotal / totalPH;
+    const shuttlePerPerson = shuttleTotal / players.length;
+    const grandCost = courtTotal + shuttleTotal;
+
+    document.getElementById('mTotal').textContent = grandCost.toLocaleString();
+    document.getElementById('mPeople').textContent = players.length;
+    document.getElementById('mRate').textContent = ratePerPH.toFixed(2);
+
+    const list = document.getElementById('resultList');
+    list.innerHTML = '';
+    let sum = 0;
+
+    players.forEach((p, i) => {
+      const hours = parseFloat(p.hours) || 0;
+      const courtAmt = Math.round(ratePerPH * hours);
+      const shuttleAmt = Math.round(shuttlePerPerson);
+      const total = courtAmt + shuttleAmt;
+      sum += total;
+      const div = document.createElement('div');
+      div.className = 'result-item';
+      const subParts = [`คอร์ท ${courtAmt.toLocaleString()}`];
+      if (shuttleAmt > 0) subParts.push(`ลูก ${shuttleAmt.toLocaleString()}`);
+      div.innerHTML = `
+        <div class="result-left">
+          <div class="avatar">${i + 1}</div>
+          <div>
+            <div class="result-name">${p.name || `คน ${i+1}`}</div>
+            <div class="result-sub">เล่น ${hours} ชม. · ${subParts.join(' + ')} บาท</div>
+          </div>
+        </div>
+        <div class="result-amount">${total.toLocaleString()} บาท</div>
+      `;
+      list.appendChild(div);
+    });
+
+    document.getElementById('grandTotal').textContent = sum.toLocaleString() + ' บาท';
+    const sec = document.getElementById('resultSection');
+    sec.style.display = 'block';
+    sec.scrollIntoView({ behavior: 'smooth', block: 'start' });
+  }
+
+  updateTotal();
+  updateShuttleCost();
+  renderPlayers();
+</script>
+</body>
+</html>
